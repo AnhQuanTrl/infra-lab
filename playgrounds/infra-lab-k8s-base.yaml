@@ -1,0 +1,51 @@
+# Custom playground: Kubernetes base template for infra-lab.
+# Create/update with scripts/sync-playgrounds.sh
+#
+# DRAFT: verify against `labctl playground manifest k8s-omni` before the first create.
+# Machines and tabs are inherited from the base when omitted. Init tasks without
+# `machine:` run on every machine.
+kind: playground
+name: infra-lab-k8s-base
+base: k8s-omni
+title: infra-lab · Kubernetes base
+description: k8s-omni plus jq, yq, helm, kubectl completion and short aliases.
+categories:
+  - kubernetes
+
+playground:
+  # Keep the template private. Value format unverified: compare with `labctl playground manifest <base>`.
+  accessControl:
+    canList: [owner]
+    canRead: [owner]
+    canStart: [owner]
+
+  startupFiles:
+    - path: /home/laborant/.bashrc
+      append: true
+      content: |
+
+        # --- infra-lab conveniences ---
+        source <(kubectl completion bash) 2>/dev/null
+        alias k=kubectl
+        complete -o default -F __start_kubectl k
+        export do='--dry-run=client -o yaml'   # k create deploy x --image=nginx $do
+        export now='--force --grace-period=0'  # k delete pod x $now
+
+  initTasks:
+    init_install_tools:
+      init: true
+      user: root
+      timeout_seconds: 180
+      run: |
+        set -eu
+        if ! command -v jq >/dev/null; then
+          apt-get update -qq && apt-get install -y -qq jq
+        fi
+        if ! command -v yq >/dev/null; then
+          arch=$(dpkg --print-architecture)
+          curl -fsSL -o /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_${arch}"
+          chmod +x /usr/local/bin/yq
+        fi
+        if ! command -v helm >/dev/null; then
+          curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+        fi

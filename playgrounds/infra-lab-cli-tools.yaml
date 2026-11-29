@@ -1,0 +1,33 @@
+# Custom playground: CLI tools template (jq, yq, awk, sed) for infra-lab.
+# Create/update with scripts/sync-playgrounds.sh
+#
+# DRAFT: verify against `labctl playground manifest ubuntu-24-04` before the first create.
+kind: playground
+name: infra-lab-cli-tools
+base: ubuntu-24-04
+title: infra-lab · CLI tools
+description: Ubuntu with jq, yq, gawk, moreutils and a few sample JSON datasets.
+categories:
+  - linux
+
+playground:
+  # Keep the template private. Value format unverified: compare with `labctl playground manifest <base>`.
+  accessControl:
+    canList: [owner]
+    canRead: [owner]
+    canStart: [owner]
+
+  initTasks:
+    init_install_tools:
+      init: true
+      user: root
+      timeout_seconds: 180
+      run: |
+        set -eu
+        apt-get update -qq
+        apt-get install -y -qq jq gawk moreutils
+        if ! command -v yq >/dev/null; then
+          arch=$(dpkg --print-architecture)
+          curl -fsSL -o /usr/local/bin/yq "https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_${arch}"
+          chmod +x /usr/local/bin/yq
+        fi

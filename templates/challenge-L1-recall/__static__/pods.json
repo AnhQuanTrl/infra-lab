@@ -1,0 +1,7 @@
+{"apiVersion":"v1","kind":"List","items":[
+ {"metadata":{"name":"api-7d9f"},"status":{"phase":"Running"}},
+ {"metadata":{"name":"worker-1a2b"},"status":{"phase":"Pending"}},
+ {"metadata":{"name":"cron-29f1"},"status":{"phase":"Succeeded"}},
+ {"metadata":{"name":"web-55c1"},"status":{"phase":"Running"}},
+ {"metadata":{"name":"db-0"},"status":{"phase":"Failed"}}
+]}

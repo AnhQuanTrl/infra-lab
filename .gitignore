@@ -1,0 +1,8 @@
+# Built automatically by `labctl content push` from sibling folders (e.g. app/ -> __static__/app.tar.gz)
+**/__static__/*.tar.gz
+**/__static__/*.tgz
+
+.env
+*.local.*
+.DS_Store
+.claude/settings.local.json

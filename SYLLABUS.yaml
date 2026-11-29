@@ -1,0 +1,117 @@
+# infra-lab skill map
+#
+# tools → domains → topics. Each topic lists its prerequisites (`requires`, as
+# "<domain>/<topic>" within the same tool) and its challenges.
+#
+# Per topic, you maintain:
+#   status:         todo | learning | done | review
+#   confidence:     1-5 (how sure you'd be doing it at work without docs)
+#   last_practiced: YYYY-MM-DD
+#
+# Domains follow the CKAD → CKA → CKS curricula plus the wider ecosystem.
+
+tools:
+  k8s:
+    template: infra-lab-k8s-base
+    domains:
+      foundations:
+        weight: high
+        topics:
+          kubectl-basics:  { requires: [], status: todo, challenges: [] }
+          api-objects-yaml: { requires: [foundations/kubectl-basics], status: todo, challenges: [] }
+          labels-selectors: { requires: [foundations/api-objects-yaml], status: todo, challenges: [] }
+          namespaces:      { requires: [foundations/kubectl-basics], status: todo, challenges: [] }
+
+      workloads:
+        weight: high
+        topics:
+          pods:            { requires: [foundations/api-objects-yaml], status: todo, challenges: [] }
+          deployments:     { requires: [workloads/pods, foundations/labels-selectors], status: todo, challenges: [] }
+          statefulsets:    { requires: [workloads/deployments, storage/pv-pvc], status: todo, challenges: [] }
+          daemonsets:      { requires: [workloads/deployments], status: todo, challenges: [] }
+          jobs-cronjobs:   { requires: [workloads/pods], status: todo, challenges: [] }
+
+      config:
+        weight: high
+        topics:
+          configmaps-secrets: { requires: [workloads/pods], status: todo, challenges: [] }
+          resource-requests-limits: { requires: [workloads/pods], status: todo, challenges: [] }
+          quotas-limitranges: { requires: [config/resource-requests-limits, foundations/namespaces], status: todo, challenges: [] }
+
+      networking:
+        weight: high
+        topics:
+          services:        { requires: [workloads/deployments, foundations/labels-selectors], status: todo, challenges: [] }
+          dns:             { requires: [networking/services], status: todo, challenges: [] }
+          ingress:         { requires: [networking/services], status: todo, challenges: [] }
+          netpol:          { requires: [networking/services, networking/dns], status: todo, challenges: [] }
+          gateway-api:     { requires: [networking/ingress], status: todo, challenges: [] }
+
+      debugging:
+        weight: high
+        topics:
+          logs-events:     { requires: [workloads/pods], status: todo, challenges: [] }
+          crashloop-oom:   { requires: [debugging/logs-events, config/resource-requests-limits], status: todo, challenges: [] }
+          pending-pods:    { requires: [debugging/logs-events], status: todo, challenges: [] }
+          network-debug:   { requires: [networking/services, networking/dns], status: todo, challenges: [] }
+
+      storage:
+        weight: medium
+        topics:
+          volumes:         { requires: [workloads/pods], status: todo, challenges: [] }
+          pv-pvc:          { requires: [storage/volumes], status: todo, challenges: [] }
+          storageclasses:  { requires: [storage/pv-pvc], status: todo, challenges: [] }
+
+      scheduling:
+        weight: medium
+        topics:
+          node-selectors-affinity: { requires: [workloads/deployments], status: todo, challenges: [] }
+          taints-tolerations: { requires: [scheduling/node-selectors-affinity], status: todo, challenges: [] }
+          priority-preemption: { requires: [scheduling/taints-tolerations], status: todo, challenges: [] }
+
+      security:
+        weight: medium
+        topics:
+          rbac:            { requires: [foundations/namespaces], status: todo, challenges: [] }
+          service-accounts: { requires: [security/rbac], status: todo, challenges: [] }
+          pod-security:    { requires: [workloads/pods], status: todo, challenges: [] }
+
+      ecosystem:
+        weight: medium
+        topics:
+          kustomize:       { requires: [workloads/deployments], status: todo, challenges: [] }
+          helm:            { requires: [workloads/deployments, config/configmaps-secrets], status: todo, challenges: [] }
+          crds-operators:  { requires: [security/rbac], status: todo, challenges: [] }
+          gitops-argocd:   { requires: [ecosystem/kustomize], status: todo, challenges: [] }
+
+      cluster-ops:
+        weight: low
+        topics:
+          kubeadm:         { requires: [workloads/daemonsets], status: todo, challenges: [] }
+          upgrades:        { requires: [cluster-ops/kubeadm], status: todo, challenges: [] }
+          etcd-backup-restore: { requires: [cluster-ops/kubeadm], status: todo, challenges: [] }
+          certificates:    { requires: [cluster-ops/kubeadm], status: todo, challenges: [] }
+
+  jq:
+    template: infra-lab-cli-tools
+    domains:
+      basics:
+        weight: high
+        topics:
+          select-fields:   { requires: [], status: todo, challenges: [] }
+          arrays-iteration: { requires: [basics/select-fields], status: todo, challenges: [] }
+          filtering:       { requires: [basics/arrays-iteration], status: todo, challenges: [] }
+      transform:
+        weight: high
+        topics:
+          construct-objects: { requires: [basics/filtering], status: todo, challenges: [] }
+          group-sort-unique: { requires: [transform/construct-objects], status: todo, challenges: [] }
+          reduce:          { requires: [transform/group-sort-unique], status: todo, challenges: [] }
+          formats-csv-tsv: { requires: [transform/construct-objects], status: todo, challenges: [] }
+      advanced:
+        weight: medium
+        topics:
+          args-env:        { requires: [basics/filtering], status: todo, challenges: [] }
+          paths-walk:      { requires: [transform/reduce], status: todo, challenges: [] }
+          streaming-large-input: { requires: [transform/reduce], status: todo, challenges: [] }
+          kubectl-json:    { requires: [transform/group-sort-unique], status: todo, challenges: [] }
