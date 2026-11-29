@@ -45,6 +45,7 @@ scripts/new-challenge.sh L3 k8s-netpol-04-dns-blocked   # scaffold from a templa
 scripts/test-challenge.sh k8s-netpol-04-dns-blocked     # start → solve → verify → stop
 labctl content push challenge <name> --dir challenges/<name> --force
 labctl challenge start <name>                        # solve it yourself
+python3 scripts/lint.py                              # static checks (also runs in CI)
 ```
 
 ## Workflow
